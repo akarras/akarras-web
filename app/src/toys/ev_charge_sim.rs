@@ -7,10 +7,8 @@ use leptos_meta::{Script, Title};
 use leptos_router::hooks::{use_location, use_navigate};
 use leptos_router::NavigateOptions;
 use leptos_use::{
-    core::Size, use_element_size, use_element_size_with_options, use_media_query,
-    use_preferred_dark, UseElementSizeOptions, UseElementSizeReturn,
+    core::Size, use_element_size, use_element_size_with_options, use_preferred_dark, UseElementSizeOptions, UseElementSizeReturn,
 };
-use log::info;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::{
     borrow::{Borrow, Cow},
@@ -66,7 +64,7 @@ impl PercentFull {
 
 impl Display for PercentFull {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:.2}%", self.as_float())
+        write!(f, "{}%", self.as_float())
     }
 }
 
@@ -115,7 +113,7 @@ impl Display for Energy {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         // lets just assume this is usually kwh for now.
         let kwh = self.watt_hours / 1000.0;
-        write!(f, "{kwh:.1} KwH")
+        write!(f, "{kwh:.1} kWh")
     }
 }
 
@@ -247,7 +245,7 @@ impl Sub for Power {
 impl Display for Power {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let power_kw = self.as_kw();
-        write!(f, "{power_kw:.1} kw")
+        write!(f, "{power_kw:.1} kW")
     }
 }
 
@@ -698,19 +696,19 @@ fn VehicleChooser(
                 .unwrap_or(Power::from_kw(0.0))
     };
     view! {
-        <div class="flex flex-col">
-                <h4 class="text-xl">"Add Vehicle:"</h4>
-                <div class="flex flex-col xl:flex-row gap-1">
+        <div class="panel">
+                <h2>"Add a car"</h2>
+                <div class="flex flex-col gap-4">
                     <VehicleDropdown current_vehicle=vehicle_spec set_vehicle=set_vehicle_spec />
-                    <div class="flex flex-col" class:invisible=move || vehicle_spec.with(|spec| spec.is_none())>
-                        <span>"battery capacity: "{move || specs().battery_max.to_string()}</span>
-                        <span>"avg charge speed: "{move || specs().charge_curve.average_power().to_string()}</span>
-                        <span>"avg "{move || start_energy().to_string()}"->"{move || unplug_at().to_string()}" charge speed:"<span>{move || specs().charge_curve.percent_to_percent(start_energy(), unplug_at()).map(|curve| curve.average_power().to_string())}</span></span>
-                        <span>{move || format!("estimated charge time: {:.2} mins", (estimated_charge_time().as_secs_f64() / 60.0))}</span>
+                    <div class="flex flex-col" class:hidden=move || vehicle_spec.with(|spec| spec.is_none())>
+                        <span>"Battery: "{move || specs().battery_max.to_string()}</span>
+                        <span>"Average charge speed: "{move || specs().charge_curve.average_power().to_string()}</span>
+                        <span>"From "{move || start_energy().to_string()}" to "{move || unplug_at().to_string()}": "<span>{move || specs().charge_curve.percent_to_percent(start_energy(), unplug_at()).map(|curve| curve.average_power().to_string())}</span></span>
+                        <span>{move || format!("Estimated charge time: {:.0} min", (estimated_charge_time().as_secs_f64() / 60.0))}</span>
                     </div>
-                    <div class:invisible=move || vehicle_spec.with(|spec| spec.is_none()) class="flex flex-col">
-                        <label for="battery-soc" class="block mb-2 text-sm font-medium text-slate-700 dark:text-slate-200">"Charge start battery%: "{move || start_energy().to_string()}" "{move || (start_energy() * specs().battery_max).to_string()}</label>
-                        <input id="battery-soc" type="range" class="w-full h-2 bg-amber-200 rounded-lg appearance-none cursor-pointer dark:bg-slate-600 accent-amber-500 dark:accent-teal-500" prop:value=move || start_energy().as_float().to_string() on:input=move |e| {
+                    <div class:hidden=move || vehicle_spec.with(|spec| spec.is_none()) class="flex flex-col">
+                        <label for="battery-soc" class="label">"Arrives at "{move || start_energy().to_string()}", "{move || (start_energy() * specs().battery_max).to_string()}</label>
+                        <input id="battery-soc" type="range" class="range" prop:value=move || start_energy().as_float().to_string() on:input=move |e| {
                             if let Ok(value) = event_target_value(&e).parse() {
                                 if unplug_at.get_untracked().as_float() < value {
                                     set_unplug_at(PercentFull::new((value + 5.0).min(100.0)));
@@ -719,9 +717,9 @@ fn VehicleChooser(
                             }
                         }/>
                     </div>
-                    <div class:collapse=move || vehicle_spec.with(|spec| spec.is_none()) class="flex flex-col">
-                        <label for="battery-soc" class="block mb-2 text-sm font-medium text-slate-700 dark:text-slate-200">"Unplug at Battery SOC%: "{move || unplug_at().to_string()}" "{move || (unplug_at() * specs().battery_max).to_string()}</label>
-                        <input id="battery-soc" type="range" class="w-full h-2 bg-amber-200 rounded-lg appearance-none cursor-pointer dark:bg-slate-600 accent-amber-500 dark:accent-teal-500" prop:value=move || unplug_at().as_float().to_string() on:input=move |e| {
+                    <div class:hidden=move || vehicle_spec.with(|spec| spec.is_none()) class="flex flex-col">
+                        <label for="unplug-soc" class="label">"Leaves at "{move || unplug_at().to_string()}", "{move || (unplug_at() * specs().battery_max).to_string()}</label>
+                        <input id="unplug-soc" type="range" class="range" prop:value=move || unplug_at().as_float().to_string() on:input=move |e| {
                             if let Ok(value) = event_target_value(&e).parse() {
                                 if start_energy.get_untracked().as_float() > value {
                                     set_start_energy(PercentFull::new((value - 5.0).max(0.0)));
@@ -730,7 +728,7 @@ fn VehicleChooser(
                             }
                         }/>
                     </div>
-                    <button class:collapse=move || vehicle_spec.with(|spec| spec.is_none()) class="bg-amber-500 dark:bg-teal-600 text-white p-2 border border-amber-600 dark:border-teal-500 hover:bg-amber-600 dark:hover:bg-teal-500 rounded-lg font-medium transition-colors"
+                    <button class:hidden=move || vehicle_spec.with(|spec| spec.is_none()) class="button"
                         on:click=move |_| {
                             if let Some(current) = vehicle_spec.get_untracked() {
                                 let mut vehicles = vehicles();
@@ -739,7 +737,7 @@ fn VehicleChooser(
                                 set_vehicle_spec(None);
                             }
                         }>
-                        "ADD +"
+                        "Add car"
                     </button>
                 </div>
                 <ChargeCurve spec=vehicle_spec start_soc=start_energy end_soc=unplug_at />
@@ -753,15 +751,17 @@ fn VehicleList(
     set_vehicles: SignalSetter<VecDeque<Vehicle>>,
 ) -> impl IntoView {
     view! {
-        <div class="grid grid-cols-4 gap-1" class:collapse=move || vehicles.with(|v| v.is_empty())>
-            <h2 class="text-xl col-span-4">"Vehicles:"</h2>
+        <div class="panel sim-list" class:hidden=move || vehicles.with(|v| v.is_empty())>
+            <h2>"Cars"</h2>
 
             <For each={move || vehicles().into_iter().enumerate()}
                 key=|(i, v)| (*i, v.spec_details().name)
                 let:vehicle>
-                <div class="col-span-2">{vehicle.1.spec.name.clone()}</div>
-                <div>{vehicle.1.soc().to_string()}" -> "{vehicle.1.unplug_at_soc().to_string()}</div>
-                <button class="hover:bg-red-500 bg-red-600 rounded-lg w-10 border border-red-700 text-white transition-colors" on:click=move |_| { let mut vehicles = vehicles(); vehicles.remove(vehicle.0); set_vehicles(vehicles); }>"X"</button>
+                <div class="sim-row">
+                <strong>{vehicle.1.spec.name.clone()}</strong>
+                <div>{vehicle.1.soc().to_string()}" to "{vehicle.1.unplug_at_soc().to_string()}</div>
+                <button class="remove" on:click=move |_| { let mut vehicles = vehicles(); vehicles.remove(vehicle.0); set_vehicles(vehicles); }>"Remove"</button>
+                </div>
             </For>
 
         </div>
@@ -810,24 +810,24 @@ fn ChargerBuilder(
         });
     };
     let btn_active =
-        "rounded-lg bg-amber-100 dark:bg-teal-900 p-1.5 border border-amber-400 dark:border-teal-500 font-medium";
-    let btn_inactive = "rounded-lg bg-white dark:bg-slate-700 hover:bg-amber-50 dark:hover:bg-slate-600 p-1.5 border border-slate-300 dark:border-slate-500 transition-colors";
+        "choice choice-on";
+    let btn_inactive = "choice";
     view! {
-        <div class="flex flex-col">
-                <h4 class="text-xl">"Add Charger: "</h4>
-                <div class="grid grid-cols-2">
+        <div class="panel">
+                <h2>"Add a charger"</h2>
+                <div class="grid grid-cols-2 gap-4 items-center">
+                    <label for="grid-connection">
+                        "Grid connection (kW)"
+                    </label>
                     <div>
-                        "Grid Connection: "{move || grid_connection().to_string()}
-                    </div>
-                    <div>
-                        <input class="dark:bg-slate-700 bg-white hover:bg-amber-50 dark:hover:bg-slate-600 border border-slate-300 dark:border-slate-500 rounded-lg p-1 w-36 transition-colors" value=grid_connection.get_untracked().as_kw() on:input=move |e| {
+                        <input id="grid-connection" class="field" inputmode="decimal" value=grid_connection.get_untracked().as_kw() on:input=move |e| {
                             if let Ok(kwh) = event_target_value(&e).parse::<f64>() {
                                 set_grid_connection(Power::from_kw(kwh));
                             }
                         } />
                     </div>
-                    <div class="col-span-2 gap-1">
-                        "Load sharing strategy:"
+                    <div class="col-span-2 flex flex-wrap gap-2">
+                        <span class="w-full">"Load sharing"</span>
                         <button class=move || if matches!(load_share(), LoadSharingStrategy::None) { btn_active } else { btn_inactive  } on:click=move |_| load_share.set(LoadSharingStrategy::None)>"None"</button>
                         <button class=move || if matches!(load_share(), LoadSharingStrategy::Paired { .. }) { btn_active } else { btn_inactive  } on:click=move |_| load_share.set(LoadSharingStrategy::Paired {
                             number_of_plugs: 2
@@ -840,46 +840,46 @@ fn ChargerBuilder(
                             power_step: Power::from_kw(25.0),
                             max_per_plug: Power::from_kw(400.0),
                         })>"Granular"</button>
-                        <div class="grid grid-cols-2 gap-1" class:collapse=move || number_of_plugs().is_none()>
+                        <div class="grid grid-cols-2 gap-2 w-full items-center" class:hidden=move || number_of_plugs().is_none()>
                             <span>
-                                "Number of plugs:"
+                                "Plugs: "
                                 {move || number_of_plugs().unwrap_or(1)}
                             </span>
-                            <input class="dark:bg-slate-700 bg-white hover:bg-amber-50 dark:hover:bg-slate-600 border border-slate-300 dark:border-slate-500 rounded-lg p-1 w-36 shrink transition-colors" prop:value=move || number_of_plugs().unwrap_or_default() on:input=move |e| {
+                            <input class="field" inputmode="decimal" prop:value=move || number_of_plugs().unwrap_or_default() on:input=move |e| {
                                 if let Ok(value) = event_target_value(&e).parse() {
                                     set_number_of_plugs(value);
                                 }
                             }/>
-                            "Avg power per plug: " {move || (grid_connection() / (if number_of_plugs().unwrap_or(1) == 0 { 1 } else { number_of_plugs().unwrap_or(1) }) as i32).to_string()}
+                            <span class="col-span-2">"Average per plug: " {move || (grid_connection() / (if number_of_plugs().unwrap_or(1) == 0 { 1 } else { number_of_plugs().unwrap_or(1) }) as i32).to_string()}</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-1" class:collapse=move || !matches!(load_share(), LoadSharingStrategy::Granular { .. })>
+                        <div class="grid grid-cols-2 gap-2 w-full items-center" class:hidden=move || !matches!(load_share(), LoadSharingStrategy::Granular { .. })>
                             <span>
-                                "Power step:"
+                                "Power step: "
                                 {move || power_step().unwrap_or(Power::from_kw(1.0)).to_string()}
                             </span>
-                            <input class="dark:bg-slate-700 bg-white hover:bg-amber-50 dark:hover:bg-slate-600 border border-slate-300 dark:border-slate-500 rounded-lg p-1 w-36 shrink transition-colors" prop:value=move || power_step().unwrap_or_default().as_kw() on:input=move |e| {
+                            <input class="field" inputmode="decimal" prop:value=move || power_step().unwrap_or_default().as_kw() on:input=move |e| {
                                 if let Ok(value) = event_target_value(&e).parse() {
                                     set_power_step(Power::from_kw(value));
                                 }
                             }/>
                             <span>
-                                "Max per plug:"
+                                "Max per plug: "
                                 {move || max_per_plug().unwrap_or(Power::from_kw(1.0)).to_string()}
                             </span>
-                            <input class="dark:bg-slate-700 bg-white hover:bg-amber-50 dark:hover:bg-slate-600 border border-slate-300 dark:border-slate-500 rounded-lg p-1 w-36 shrink transition-colors" prop:value=move || max_per_plug().unwrap_or_default().as_kw() on:input=move |e| {
+                            <input class="field" inputmode="decimal" prop:value=move || max_per_plug().unwrap_or_default().as_kw() on:input=move |e| {
                                 if let Ok(value) = event_target_value(&e).parse() {
                                     set_max_per_plug(Power::from_kw(value));
                                 }
                             }/>
                         </div>
                     </div>
-                    <button class="bg-amber-500 dark:bg-teal-600 text-white hover:bg-amber-600 dark:hover:bg-teal-500 rounded-lg p-2 font-medium transition-colors" on:click=move |_| {
+                    <button class="button col-span-2" on:click=move |_| {
                         let strategy = load_share.get_untracked();
                         let mut chargers = chargers();
                         chargers.push(Charger::new(grid_connection.get_untracked(), strategy));
                         set_chargers(chargers);
                         load_share.set(LoadSharingStrategy::None);
-                    }>"Add charger +"</button>
+                    }>"Add charger"</button>
                 </div>
             </div>
     }
@@ -891,35 +891,41 @@ fn ChargerList(
     set_chargers: SignalSetter<Vec<Charger>>,
 ) -> impl IntoView {
     view! {
-        <div class="grid grid-cols-2" class:collapse=move || chargers.with(|c| c.is_empty())>
-            <h3 class="text-xl col-span-2">"Chargers: "</h3>
+        <div class="panel sim-list" class:hidden=move || chargers.with(|c| c.is_empty())>
+            <h2>"Chargers"</h2>
             <For each=move || chargers.get().into_iter().enumerate()
             key=|(i, c)| (*i, c.grid_connection.watts, format!("{:?}", c.strategy))
             let:charger>
-            <div class="p-2 flex flex-row rounded-lg gap-1 bg-white dark:bg-slate-800 border-l-4 border-amber-400 dark:border-teal-500 shadow-sm">
-                "Grid power: "{charger.1.grid_connection.to_string()}<br/>
+            <div class="sim-row">
+                <strong>{charger.1.grid_connection.to_string()}</strong>
+                <div>
                 {match charger.1.strategy {
-                    LoadSharingStrategy::None => "None".into_any(),
-                    LoadSharingStrategy::Paired { number_of_plugs } => format!("Paired - {number_of_plugs}").into_any(),
-                    LoadSharingStrategy::Split { number_of_plugs } => view!{ <div class="flex flex-col">
-                        <span>"Even split"</span>
-                        <span>"Number of plugs: "{number_of_plugs}</span></div>}.into_any(),
-                    LoadSharingStrategy::Granular { power_step, number_of_plugs, max_per_plug } => view!{<div class="flex flex-col">
-                        <span>"Incremental Share"</span>
-                        <span>"Power step size: "{power_step.as_kw()}</span>
-                        <span>"Number of plugs: "{number_of_plugs}</span>
-                        <span>"Max per plug: "{max_per_plug.as_kw()}</span>
-                    </div>}.into_any(),
+                    LoadSharingStrategy::None => "One plug".to_string(),
+                    LoadSharingStrategy::Paired { number_of_plugs } => format!("Even, {number_of_plugs} plugs"),
+                    LoadSharingStrategy::Split { number_of_plugs } => format!("Split, {number_of_plugs} plugs"),
+                    LoadSharingStrategy::Granular { power_step, number_of_plugs, max_per_plug } => format!("Granular, {number_of_plugs} plugs, {power_step} steps, {max_per_plug} max each"),
                 }}
-            </div>
-            <button class="hover:bg-red-500 bg-red-600 rounded-lg w-10 border border-red-700 text-white transition-colors" on:click=move |_| {
+                </div>
+            <button class="remove" on:click=move |_| {
                 let mut chargers = chargers();
                 chargers.remove(charger.0);
                 set_chargers(chargers);
-            }>"X"</button>
+            }>"Remove"</button>
+            </div>
             </For>
         </div>
     }
+}
+
+/// echarts hands back the existing chart when a container is reused and keeps its first size, so
+/// every render has to resize it as well
+#[cfg(feature = "hydrate")]
+fn fit_chart(chart: &charming::renderer::wasm_renderer::Echarts, width: u32, height: u32) {
+    use web_sys::js_sys::{Object, Reflect};
+    let size = Object::new();
+    let _ = Reflect::set(&size, &"width".into(), &width.into());
+    let _ = Reflect::set(&size, &"height".into(), &height.into());
+    chart.resize(size.into());
 }
 
 #[component]
@@ -941,7 +947,7 @@ fn ChargeCurve(
             #[cfg(feature = "hydrate")]
             {
                 use charming::{
-                    component::{Axis, Legend, Title, VisualMap, VisualMapPiece, VisualMapType},
+                    component::{Axis, VisualMap, VisualMapPiece, VisualMapType},
                     element::{
                         AreaStyle, AxisLabel, AxisType, Label, LineStyle, MarkLine, MarkLineData,
                         MarkLineVariant, NameLocation, Symbol,
@@ -956,16 +962,17 @@ fn ChargeCurve(
                     .map(|point| vec![point.state_of_charge.as_float(), point.charge_power.as_kw()])
                     .collect::<Vec<_>>();
                 let chart = charming::Chart::new()
-                    .title(Title::new().text("Charging Curve"))
+                    .background_color("transparent")
                     .x_axis(
                         Axis::new()
                             .name("Battery SOC%")
+                            .name_gap(28.0)
                             .name_location(NameLocation::Center)
                             .type_(AxisType::Value),
                     )
                     .y_axis(
                         Axis::new()
-                            .name("Charge Power (KW)")
+                            .name("Charge Power (kW)")
                             .type_(AxisType::Value)
                             .name_location(NameLocation::Center)
                             .name_gap(35.0)
@@ -980,7 +987,7 @@ fn ChargeCurve(
                             .pieces(vec![VisualMapPiece::new()
                                 .gt(start_soc.as_float())
                                 .lt(end_soc.as_float())])
-                            .color(vec!["#5373BB70"]),
+                            .color(vec!["#d4531c55"]),
                     )
                     .series(
                         Line::new()
@@ -988,7 +995,7 @@ fn ChargeCurve(
                             .data(points)
                             .smooth(0.5)
                             .show_symbol(false)
-                            .line_style(LineStyle::new().width(4.0).color("#5373BB"))
+                            .line_style(LineStyle::new().width(4.0).color("#d4531c"))
                             .mark_line(
                                 MarkLine::new()
                                     .symbol(vec![Symbol::None, Symbol::None])
@@ -1004,24 +1011,23 @@ fn ChargeCurve(
                             )
                             .area_style(AreaStyle::new()),
                     )
-                    .legend(Legend::new());
+;
                 let html = WasmRenderer::new(desired_width, desired_height);
                 html.theme(match dark_mode() {
                     true => charming::theme::Theme::Dark,
                     false => charming::theme::Theme::Chalk,
                 })
                 .render("chargecurve", &chart)
+                .map(|chart| fit_chart(&chart, desired_width, desired_height))
                 .unwrap();
             }
         }
     });
     view! {
         <Script src="https://cdn.jsdelivr.net/npm/echarts@5.4.2/dist/echarts.min.js"></Script>
-        <Script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></Script>
-        <div class:collapse=move || spec().is_none() class="flex flex-col">
-            <div node_ref=container class="w-full h-screen md:h-[50vh]">{move || { let _ = dark_mode(); let _ = width(); let _ = height(); view!{ <div id="chargecurve"></div> }}}</div>
-            <span>"Please note that the displayed curve may not be accurate."</span>
-            <span>"Assumes charger can match voltage of the vehicle and optimal battery temperature."</span>
+        <div class:hidden=move || spec().is_none() class="flex flex-col">
+            <div node_ref=container class="w-full h-72 overflow-hidden">{move || { let _ = dark_mode(); let _ = width(); let _ = height(); view!{ <div id="chargecurve"></div> }}}</div>
+            <p class="fine">"Curves are approximate. Assumes charger can match voltage of the vehicle and optimal battery temperature."</p>
         </div>
     }
 }
@@ -1351,7 +1357,6 @@ fn SimulationChart(
             height: 500.0,
         }),
     );
-    let is_large = use_media_query("(min-width: 728px)");
     Effect::new(move |_| {
         let desired_width = (width() - 10.0).max(100.0) as u32;
         let desired_height = (height() - 10.0).max(100.0) as u32;
@@ -1367,7 +1372,7 @@ fn SimulationChart(
         {
             use charming::{
                 component::{
-                    Axis, Feature, Grid, Legend, LegendType, Restore, SaveAsImage, Title, Toolbox,
+                    Axis, Feature, Grid, Legend, LegendType, Restore, SaveAsImage, Toolbox,
                     ToolboxDataZoom,
                 },
                 element::{AxisLabel, AxisType, NameLocation, Orient, Tooltip, Trigger, LineStyle, MarkArea},
@@ -1375,12 +1380,12 @@ fn SimulationChart(
                 WasmRenderer,
             };
             let mut chart = charming::Chart::new()
-                .title(Title::new().text("Charging Simulation"))
+                    .background_color("transparent")
                 .grid(
                     Grid::new()
-                        .right(if is_large() { 300 } else { 100 })
+                        .right(96.0)
                         .left(62.0)
-                        .top(62.0)
+                        .top(84.0)
                         .bottom(50.0),
                 )
                 .x_axis(
@@ -1388,38 +1393,34 @@ fn SimulationChart(
                         .name("Time elapsed (minutes)")
                         .name_location(NameLocation::Center)
                         .name_gap(25.0)
-                        .axis_label(AxisLabel::new().show(true).formatter("{value} min"))
+                        .axis_label(AxisLabel::new().show(true))
                         .type_(AxisType::Value),
                 )
                 .y_axis(
                     Axis::new()
-                        .name("Charge Power (KW)")
+                        .name("Charge Power (kW)")
                         .type_(AxisType::Value)
                         .name_location(NameLocation::Center)
                         .name_gap(50.0)
-                        .axis_label(AxisLabel::new().formatter("{value} kw").show(true))
+                        .axis_label(AxisLabel::new().formatter("{value} kW").show(true))
                         .boundary_gap(("0%", "0%")),
                 )
                 .y_axis(
                     Axis::new()
-                        .name("Energy Dispensed (kwh)")
+                        .name("Energy Dispensed (kWh)")
                         .type_(AxisType::Value)
                         .name_location(NameLocation::Center)
-                        .name_gap(60.0)
-                        .axis_label(AxisLabel::new().formatter("{value} kwH").show(true)),
+                        .name_gap(74.0)
+                        .axis_label(AxisLabel::new().formatter("{value} kWh").show(true)),
                 )
-                .legend(if is_large() {
-                    Legend::new()
-                        .type_(LegendType::Scroll)
-                        .orient(Orient::Vertical)
-                        .right(0.0)
-                        .top("center")
-                } else {
+                .legend(
                     Legend::new()
                         .type_(LegendType::Scroll)
                         .orient(Orient::Horizontal)
-                        .top(25.0)
-                })
+                        .left(0.0)
+                        .right(0.0)
+                        .top(32.0),
+                )
                 .tooltip(Tooltip::new().trigger(Trigger::Axis))
                 .toolbox(
                     Toolbox::new().show(true).feature(
@@ -1464,7 +1465,7 @@ fn SimulationChart(
             });
             chart = chart.series(
                 Line::new()
-                    .name("Energy Dispensed (kwH)")
+                    .name("Energy Dispensed (kWh)")
                     .data(energy_dispensed)
                     .smooth(0.5)
                     .show_symbol(false)
@@ -1477,10 +1478,11 @@ fn SimulationChart(
                 false => charming::theme::Theme::Chalk,
             })
             .render("simchart", &chart)
+            .map(|chart| fit_chart(&chart, desired_width, desired_height))
             .unwrap();
         }
     });
-    view! {<div class="w-full h-screen md:h-[750px]" node_ref=node>
+    view! {<div class="w-full h-[34rem] overflow-hidden" node_ref=node>
         {move || {
             prefers_dark();
             let _ = width();
@@ -1526,12 +1528,9 @@ fn Simulation(
                 let (steps_signal, _) = signal(steps.clone());
                 view!{
                     <SimulationChart vehicles=vehicles_signal.into() data=steps_signal.into() prefers_dark />
-                    <div class="flex flex-row flex-wrap gap-4 text-md">
-                        <div>"energy dispensed: "{total_energy_dispensed.to_string()}</div>
-                        <div>"minutes running: "{total_time_spent.as_secs()/60}</div>
-                        <div>"vehicles: "{vehicles.with(|v| v.len())}</div>
-                        <div>"chargers: "{chargers.with(|c| c.len())}</div>
-                        <div>{simulation_step_time.as_secs().to_string()}" second simulation interval"</div>
+                    <div class="sim-stats">
+                        <div><strong>{total_time_spent.as_secs()/60}" min"</strong>" until everyone is done"</div>
+                        <div><strong>{total_energy_dispensed.to_string()}</strong>" dispensed"</div>
                     </div>
                 // <div class="grid grid-cols-4">
                 //     <div>"minutes"</div><div>"energy dispensed"</div><div>"vehicles charging"</div><div>"plugs unused"</div>
@@ -1548,7 +1547,7 @@ fn Simulation(
                 // </div>
             }.into_any()
             } else {
-                view! { "Add chargers and vehicles to get started" }.into_any()
+                view! { <p class="sim-empty">"Add a car and a charger and the simulation shows up here."</p> }.into_any()
             }
         }
     }
@@ -1630,23 +1629,102 @@ pub fn VehicleSim() -> impl IntoView {
     let (vehicles, set_vehicles) =
         create_sub_slice(query, set_query, |q| &q.vehicles, |q| &mut q.vehicles);
     let (simulation_time, _) = signal(Duration::from_secs(1));
+    let load_example = move |_| {
+        let car = |i: usize, from: f64, to: f64| {
+            let spec = &VEHICLES[i % VEHICLES.len()];
+            Vehicle::new(
+                spec,
+                PercentFull::new(from) * spec.battery_max,
+                PercentFull::new(to) * spec.battery_max,
+            )
+        };
+        set_query(Query {
+            chargers: vec![Charger::new(
+                Power::from_kw(350.0),
+                LoadSharingStrategy::Split { number_of_plugs: 2 },
+            )],
+            vehicles: [
+                car(0, 10.0, 80.0),
+                car(4, 15.0, 80.0),
+                car(3, 20.0, 80.0),
+                car(1, 5.0, 80.0),
+            ]
+            .into(),
+        });
+    };
     view! {
-        <Title text="DC Fast Charger Sim" />
-        <div class="flex flex-col gap-2">
-            <div class="flex flex-col gap-1">
-                <h2 class="text-3xl font-bold gradient-text">"DC Fast Charging Simulator"</h2>
-                <span>"Simulate real charging time for electric vehicles in the real world with a variety of fast chargers."</span>
-            </div>
-            <div class="flex flex-col gap-1">
+        <Title text="EV charging simulator" />
+        <header class="wrap page-head">
+            <h1>"EV charging simulator"</h1>
+            <p>"Queue up cars at shared fast chargers and see how long it really takes. The page address updates as you go, so you can share a setup."</p>
+            <button class="button" on:click=load_example>"Load an example"</button>
+        </header>
+        <div class="wrap sim">
+            <div class="sim-main">
                 <Simulation vehicles chargers sim_step=simulation_time />
+                <div class="sim-lists">
+                    <VehicleList vehicles set_vehicles/>
+                    <ChargerList chargers set_chargers />
+                </div>
             </div>
-            <div class="flex flex-col md:flex-row gap-1">
-                <VehicleList vehicles set_vehicles/>
-                <ChargerList chargers set_chargers />
-            </div>
-            <div class="flex flex-col gap-1">
+            <div class="sim-side">
                 <VehicleChooser vehicles set_vehicles />
                 <ChargerBuilder chargers set_chargers />
+            </div>
+        </div>
+    }
+}
+
+/// Every car's charging curve on one chart, one picked out at a time
+#[component]
+pub(crate) fn ChargeCurves() -> impl IntoView {
+    const MAX_KW: f64 = 350.0;
+    let picked = RwSignal::new(0usize);
+    let points = |spec: &VehicleSpec| {
+        spec.charge_curve
+            .data_points
+            .iter()
+            .map(|p| {
+                let y = 100.0 - p.charge_power.as_kw() / MAX_KW * 100.0;
+                format!("{:.1},{:.1}", p.state_of_charge.as_float(), y)
+            })
+            .join(" ")
+    };
+    let summary = move || {
+        let spec = &VEHICLES[picked.get()];
+        let (from, to) = (PercentFull::new(10.0), PercentFull::new(80.0));
+        let average = spec
+            .charge_curve
+            .percent_to_percent(from, to)
+            .map(|c| c.average_power())
+            .unwrap_or_default();
+        let time: Duration = (to - from) * spec.battery_max / average;
+        format!(
+            "About {:.0} minutes from 10% to 80%, averaging {:.0} kW.",
+            time.as_secs_f64() / 60.0,
+            average.as_kw()
+        )
+    };
+    view! {
+        <div class="curves">
+            <p class="curves-summary" aria-live="polite">
+                <strong>{move || VEHICLES[picked.get()].name}</strong>
+                {summary}
+            </p>
+            <div class="curves-plot">
+                <span class="y-top">"350 kW"</span>
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Charging power against battery level for each car">
+                    {VEHICLES.iter().map(|spec| view! { <polyline points=points(spec) /> }).collect_view()}
+                    <polyline class="picked" points=move || points(&VEHICLES[picked.get()]) />
+                </svg>
+                <div class="x-axis"><span>"Empty"</span><span>"Battery level"</span><span>"Full"</span></div>
+            </div>
+            <div class="curves-cars" role="group" aria-label="Pick a car">
+                {VEHICLES.iter().enumerate().map(|(i, spec)| view! {
+                    <button type="button" aria-pressed=move || (picked.get() == i).to_string() on:click=move |_| picked.set(i)>
+                        {spec.name}
+                    </button>
+                }).collect_view()}
             </div>
         </div>
     }

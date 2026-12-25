@@ -1,52 +1,134 @@
+use crate::pictures::{PhotoHead, FIRST_SNOW};
 use leptos::prelude::*;
+use leptos_meta::Title;
+
+pub(crate) struct Project {
+    id: &'static str,
+    name: &'static str,
+    summary: &'static str,
+    detail: &'static str,
+    url: &'static str,
+    /// Source link, when it's public
+    source: Option<&'static str>,
+    image: &'static str,
+    size: (u32, u32),
+    alt: &'static str,
+}
+
+pub(crate) static ULTROS: Project = Project {
+    id: "ultros",
+    name: "Ultros",
+    summary: "Live market analytics for Final Fantasy XIV, on every data center.",
+    detail: "It follows live sales across every world, finds things worth reselling, prices up crafts and pings you when someone undercuts you. Axum and Leptos with Postgres behind them, plus a Discord bot. Rust the whole way through.",
+    url: "https://ultros.app",
+    source: Some("https://github.com/akarras/ultros"),
+    image: "/assets/ultros.webp",
+    size: (2160, 1350),
+    alt: "An Ultros item page: the fair price for a Fortune Carrot above a chart of its last 90 days of sales",
+};
+
+/// Screenshot-led link, used on the home page
+#[component]
+pub(crate) fn ProjectShot(project: &'static Project) -> impl IntoView {
+    view! {
+        <a class="shot" href=project.url>
+            <div class="shot-frame">
+                <img src=project.image alt=project.alt width=project.size.0 height=project.size.1 loading="lazy" />
+            </div>
+            <h3>{project.name}</h3>
+            <p>{project.summary}</p>
+        </a>
+    }
+}
+
+/// Not public yet, so nothing to link to
+const UPCOMING: [(&str, &str); 3] = [
+    (
+        "brilo",
+        "A video engine: playback, screen recording, transcoding and HDR compositing on the GPU, for Bevy games or plain wgpu apps.",
+    ),
+    (
+        "Minusten",
+        "Screenshots, GIFs and screen recordings for Windows, macOS and Linux that keep HDR intact. Its clip viewer runs on brilo.",
+    ),
+    (
+        "Perigee",
+        "PlayStation Remote Play for PS4 and PS5, in pure Rust from the network protocol to the picture.",
+    ),
+];
+
+const SMALL: [(&str, &str, &str); 3] = [
+    (
+        "Arbiter",
+        "https://akarras.github.io/arbiter/",
+        "StarCraft II replay analysis that runs entirely in your browser. Rust compiled to WebAssembly.",
+    ),
+    (
+        "wasm-poke",
+        "https://github.com/akarras/wasm-poke",
+        "Shows which functions are making your .wasm so big. Entirely vibecoded.",
+    ),
+    (
+        "This site",
+        "https://github.com/akarras/akarras-web",
+        "Leptos and Axum, designed around my photos, with a deep zoom viewer for them written in Rust.",
+    ),
+];
+
+#[component]
+pub(crate) fn SmallProjects() -> impl IntoView {
+    view! {
+        <ul class="small-projects">
+            {SMALL.map(|(name, url, about)| view! {
+                <li><a href=url><strong>{name}</strong><span>{about}</span></a></li>
+            }).collect_view()}
+        </ul>
+    }
+}
+
+#[component]
+pub(crate) fn Upcoming() -> impl IntoView {
+    view! {
+        <ul class="small-projects">
+            {UPCOMING.map(|(name, about)| view! {
+                <li><div><strong>{name}</strong><span>{about}</span></div></li>
+            }).collect_view()}
+        </ul>
+    }
+}
 
 #[component]
 pub(crate) fn Projects() -> impl IntoView {
     view! {
-        <div class="py-8">
-            <h3 class="text-6xl xl:text-9xl font-bold gradient-text mb-4">"Projects"</h3>
-            <ul class="text-4xl p-4 space-y-2">
-                <li><a class="text-amber-600 dark:text-teal-400 hover:underline" href="#ultros">"ultros"</a></li>
-                <li><a class="text-amber-600 dark:text-teal-400 hover:underline" href="#xivsim">"XIV Crafting Optimizer Rust"</a></li>
-                <li><a class="text-amber-600 dark:text-teal-400 hover:underline" href="#wallabunga">"wall-a-bunga"</a></li>
-            </ul>
+        <Title text="Projects" />
+        <PhotoHead photo=&FIRST_SNOW title="Projects" class="light">
+            <p>"What I'm building and keeping running at the moment."</p>
+        </PhotoHead>
+        <div class="wrap section project-list">
+            {[&ULTROS].map(|p: &'static Project| view! {
+                <article id=p.id>
+                    <a class="shot-frame" href=p.url tabindex="-1" aria-hidden="true">
+                        <img src=p.image alt="" width=p.size.0 height=p.size.1 />
+                    </a>
+                    <div>
+                        <h2>{p.name}</h2>
+                        <p>{p.detail}</p>
+                        <p class="links">
+                            <a class="button" href=p.url>"Open " {p.name}</a>
+                            {p.source.map(|url| view! { <a href=url>"Source on GitHub"</a> })}
+                        </p>
+                    </div>
+                </article>
+            }).collect_view()}
         </div>
-        <div class="text-white">
-            <div id="ultros" class="w-full h-screen relative bg-cover bg-no-repeat bg-fixed rounded-2xl overflow-hidden my-4" style="background-image: url(/assets/ultros_screenshot.png);">
-                <div class="w-full h-screen absolute z-0 bg-gradient-to-b from-slate-900/90 from-5% to-slate-900/90 to-95% via-transparent">
-                </div>
-                <div class="z-10 absolute top-10 left-1/4 flex flex-col text-xl">
-                    <a class="font-bold text-4xl xl:text-9xl pb-10 text-amber-400 hover:underline" href="https://ultros.app">
-                        "ultros.app"
-                    </a>
-                    <p>"a Final Fantasy XIV marketboard tool"</p>
-                    <p>"built with Leptos and SeaORM for tracking prices and sales across servers"</p>
-                    <a class="text-teal-400 hover:underline mt-2" href="https://github.com/akarras/ultros">"github"</a>
-                </div>
-            </div>
-            <div id="xivsim" class="w-full h-screen relative bg-cover bg-no-repeat bg-fixed rounded-2xl overflow-hidden my-4" style="background-image: url(/assets/xivcraftsim_screenshot.png);">
-                <div class="w-full h-screen absolute z-0 bg-gradient-to-b from-slate-900/90 from-5% to-slate-900/90 to-95% via-transparent">
-                </div>
-                <div class="z-10 absolute top-10 left-1/4 flex flex-col text-xl">
-                    <a class="font-bold text-4xl xl:text-9xl pb-10 text-amber-400 hover:underline" href="https://akarras.github.io/XIVCraftingOptimizer-rs/app/#/simulator">
-                        "XIV Crafting Optimizer (in Rust)"
-                    </a>
-                    <p>"a tool for simulating crafting recipes and generating macros in Final Fantasy XIV"</p>
-                    <p>"forked and rewritten in Rust with WebAssembly"</p>
-                    <a class="text-teal-400 hover:underline mt-2" href="https://github.com/akarras/XIVCraftingOptimizer-rs">"github"</a>
-                </div>
-            </div>
-            <div id="wallabunga" class="w-full h-screen relative bg-cover bg-no-repeat bg-fixed rounded-2xl overflow-hidden my-4" style="background-image: url(/assets/wall_a_bunga_screenshot.png);">
-                <div class="w-full h-screen absolute z-0 bg-gradient-to-b from-slate-900/90 from-5% to-slate-900/90 to-95% via-transparent">
-                </div>
-                <div class="z-10 absolute top-10 left-1/4 flex flex-col text-xl">
-                    <a class="font-bold text-4xl xl:text-9xl pb-10 text-amber-400 hover:underline" href="https://github.com/akarras/wall-a-bunga">
-                        "wall-a-bunga"
-                    </a>
-                    <p>"a simple tool to download wallpapers"</p>
-                    <p>"built with Iced, one of my first projects getting into Rust"</p>
-                </div>
-            </div>
-        </div>
+        <section class="wrap section">
+            <h2>"On the way"</h2>
+            <p class="section-note">"I'm working on these now and plan to publish them."</p>
+            <Upcoming />
+        </section>
+        <section class="wrap section">
+            <h2>"Smaller things"</h2>
+            <SmallProjects />
+        </section>
     }
 }

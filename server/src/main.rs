@@ -2,13 +2,9 @@
 
 use app::*;
 use axum::Router;
-use fileserv::file_and_error_handler;
 use leptos::prelude::*;
-use leptos_axum::{generate_route_list, LeptosRoutes};
-use leptos_meta::*;
+use leptos_axum::{file_and_error_handler, generate_route_list, LeptosRoutes};
 use log::info;
-
-pub mod fileserv;
 
 fn shell(options: LeptosOptions) -> impl IntoView {
     use leptos::prelude::*;
@@ -22,10 +18,13 @@ fn shell(options: LeptosOptions) -> impl IntoView {
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <AutoReload options=options.clone() />
                 <HydrationScripts options />
+                <link rel="preload" href="/fonts/archivo.woff2" r#as="font" type="font/woff2" crossorigin="anonymous"/>
+                <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+                <meta name="color-scheme" content="light dark"/>
                 <Stylesheet id="leptos" href="/pkg/akarras.css"/>
                 <MetaTags />
             </head>
-            <body class="bg-amber-50 dark:bg-slate-900 text-base text-slate-800 dark:text-amber-50">
+            <body>
                 <App />
             </body>
         </html>
@@ -51,7 +50,7 @@ async fn main() {
             let leptos_options = leptos_options.clone();
             move || shell(leptos_options.clone())
         })
-        .fallback(file_and_error_handler)
+        .fallback(file_and_error_handler::<LeptosOptions, _>(shell))
         .with_state(leptos_options);
 
     info!("listening on http://{}", &addr);

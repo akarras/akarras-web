@@ -1,61 +1,94 @@
-use crate::components::Card;
-use crate::pictures::SmallPhotos;
+use crate::masher::Masher;
+use crate::pictures::{Backdrop, PhotoCredit, SmallPhotos, GREAT_BASIN, SALT_BLUE, SALT_TRUCK};
+use crate::projects::{ProjectShot, SmallProjects, Upcoming, ULTROS};
 use leptos::prelude::*;
+use leptos_router::components::A;
 
+/// The page follows the light: before dawn at the top, late afternoon in the footer.
 #[component]
 pub(crate) fn HomePage() -> impl IntoView {
     view! {
-        <div class="max-w-4xl mx-auto py-8">
-            // Hero
-            <div class="mb-16">
-                <p class="text-lg text-amber-600 dark:text-teal-400 mb-2 font-medium">"hey there, i'm"</p>
-                <h1 class="text-5xl md:text-7xl font-bold mb-3 gradient-text">"Aaron Karras"</h1>
-                <p class="text-2xl text-slate-500 dark:text-slate-400 mb-4">"rust developer & tinkerer"</p>
-                <p class="text-lg max-w-2xl text-slate-600 dark:text-slate-300">
-                    "software engineer who loves building things with Rust. currently working with systems programming, web apps, and anything that catches my curiosity."
+        <section class="scene photo-top dark hero">
+            <Backdrop photo=&SALT_BLUE eager=true />
+            // bends the reflection, wide and flat like the water in the photo
+            <svg width="0" height="0" aria-hidden="true">
+                <filter id="ripple" x="-5%" width="110%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.11" numOctaves="2" seed="4" />
+                    <feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" />
+                </filter>
+            </svg>
+            <h1 class="skyline">
+                "Aaron" <br/> "Karras"
+                <span class="reflection" aria-hidden="true">"Aaron" <br/> "Karras"</span>
+            </h1>
+            <div class="wrap hero-text">
+                <p>
+                    "Rust enthusiast. I also like exploring AI, niche programming languages and formal verification, and taking photos of large, quiet places."
                 </p>
+                <PhotoCredit photo=&SALT_BLUE />
             </div>
+        </section>
 
-            // Skills
-            <div class="mb-16">
-                <h2 class="text-2xl font-bold mb-6">"what I work with"</h2>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <Card><span class="font-semibold">"Rust"</span></Card>
-                    <Card><span class="font-semibold">"C++"</span></Card>
-                    <Card><span class="font-semibold">"Leptos"</span></Card>
-                    <Card><span class="font-semibold">"WebAssembly"</span></Card>
-                    <Card><span class="font-semibold">"Systems Programming"</span></Card>
-                    <Card><span class="font-semibold">"Networking"</span></Card>
-                    <Card><span class="font-semibold">"Linux"</span></Card>
-                    <Card><span class="font-semibold">"Docker"</span></Card>
+        <section class="night">
+            <div class="wrap section">
+                <div class="section-head">
+                    <h2>"Work"</h2>
+                    <A href="/projects">"More about these"</A>
+                </div>
+                <ProjectShot project=&ULTROS />
+                <div class="two-lists">
+                    <div>
+                        <h3>"On the way"</h3>
+                        <Upcoming />
+                    </div>
+                    <div>
+                        <h3>"Out now"</h3>
+                        <SmallProjects />
+                    </div>
                 </div>
             </div>
+        </section>
 
-            // Featured projects
-            <div class="mb-16">
-                <h2 class="text-2xl font-bold mb-6">"featured projects"</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Card>
-                        <a class="font-bold text-xl text-amber-600 dark:text-teal-400 hover:underline" href="https://ultros.app">"ultros"</a>
-                        <p class="mt-2 text-slate-600 dark:text-slate-300">"a Final Fantasy XIV marketboard tool built with Leptos and SeaORM"</p>
-                    </Card>
-                    <Card>
-                        <a class="font-bold text-xl text-amber-600 dark:text-teal-400 hover:underline" href="https://github.com/akarras/wall-a-bunga">"wall-a-bunga"</a>
-                        <p class="mt-2 text-slate-600 dark:text-slate-300">"a wallpaper downloader built with Iced, one of my first Rust projects"</p>
-                    </Card>
-                </div>
-                <div class="mt-4">
-                    <a class="text-lg text-amber-600 dark:text-teal-400 hover:underline font-medium" href="/projects">"see all projects →"</a>
-                </div>
+        <section class="scene dark first-light">
+            <Backdrop photo=&SALT_TRUCK />
+            <div class="wrap">
+                <PhotoCredit photo=&SALT_TRUCK closer="Get closer to that truck" />
             </div>
+        </section>
 
-            // Recent photos
-            <div class="mb-16">
-                <h2 class="text-2xl font-bold mb-6">"recent photos"</h2>
-                <Card>
-                    <SmallPhotos />
-                </Card>
+        <section class="dusk">
+            <div class="wrap section split">
+                <div class="split-text">
+                    <h2>"Professional AI button masher"</h2>
+                    <p>
+                        "I like finding out how far coding agents can go. Claude has co-written a good chunk of Ultros this year, and it built most of this site. I pick what's worth building and argue with the result."
+                    </p>
+                    <p>
+                        "Have a go. This is the real source for "
+                        <A href="/toys/oxide">"Oxide"</A>
+                        ", a sand toy where water rusts my name."
+                    </p>
+                </div>
+                <Masher />
             </div>
-        </div>
+        </section>
+
+        <section class="scene light morning">
+            <Backdrop photo=&GREAT_BASIN />
+            <div class="wrap">
+                <h2>"Photos"</h2>
+                <p>"Open any of them and zoom right in. They go a long way down."</p>
+            </div>
+            <div class="wrap">
+                <PhotoCredit photo=&GREAT_BASIN closer="Climb to the spire" />
+            </div>
+        </section>
+
+        <section class="mist">
+            <div class="wrap section">
+                <SmallPhotos />
+                <p class="after-photos"><A href="/photos" attr:class="button">"See all the photos"</A></p>
+            </div>
+        </section>
     }
 }

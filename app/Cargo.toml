@@ -25,9 +25,10 @@ leptos-use.workspace = true
 charming = { version = "0.3.1", optional = true }
 log.workspace = true
 serde_json = "1.0.108"
+send_wrapper = "0.6"
 base64 = "0.21.5"
 flate2 = "1.0.28"
-web-sys = {version = "0.3.66", features = ["HtmlElement"]}
+web-sys = {version = "0.3.66", features = ["HtmlElement", "HtmlCanvasElement", "CanvasRenderingContext2d", "ImageData", "PointerEvent", "HtmlImageElement", "WheelEvent", "KeyboardEvent"]}
 
 [features]
 default = []
