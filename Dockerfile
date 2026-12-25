@@ -9,7 +9,7 @@ RUN cargo binstall wasm-bindgen-cli@0.2.108 -y
 
 # Add nightly rust-src and wasm target
 RUN rustup component add rust-src --toolchain nightly-x86_64-unknown-linux-gnu
-RUN rustup target add wasm32-unknown-unknown
+RUN rustup target add wasm32-unknown-unknown --toolchain nightly-x86_64-unknown-linux-gnu
 
 WORKDIR /app
 
