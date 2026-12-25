@@ -71,27 +71,25 @@ where
         <div class="relative">
             <input node_ref=input
                 class:cursor=move || !has_focus()
-                class="p-2 rounded-lg bg-white dark:bg-slate-700 border-solid border border-slate-300 dark:border-slate-500 w-96 hover:bg-amber-50 dark:hover:bg-slate-600 hover:border-amber-400 dark:hover:border-teal-500 transition-colors"
+                class="field" aria-label="Search cars"
                 on:focus=move |_| set_focused(true)
                 on:focusout=move |_| set_focused(false)
                 on:input=move |e| { set_current_input(event_target_value(&e)); }
                 prop:value=current_input />
-            <div class="absolute top-2 left-2 select-none cursor" class:invisible=move || has_focus() || !current_input().is_empty() on:click=move |_| {
+            <div class="absolute top-2.5 left-3 select-none cursor-text" class:invisible=move || has_focus() || !current_input().is_empty() on:click=move |_| {
                 if let Some(input) = input.get() {
                     let _ = input.focus();
                 }
             }>
-                {move || choice.get().map(|c| {
-                    as_label(&c).into_any()
-                })}
+                {move || choice.with(|c| c.as_ref().map(as_label)).unwrap_or_else(|| "Pick a car".to_string())}
             </div>
             <div node_ref=dropdown class:invisible=move || !has_focus() && !hovered()
-                class="focus-within:visible absolute w-96 h-96 overflow-y-auto top-10 bg-white dark:bg-slate-800 z-20 rounded-lg shadow-lg border border-slate-200 dark:border-slate-600">
+                class="focus-within:visible select-menu">
                 <For each=final_result
                     key=move |(l, _)| *l
                     let:data
                 >
-                    <button class="flex flex-col w-full" on:click=move |_| {
+                    <button class="flex flex-col w-full text-left" on:click=move |_| {
                         if let Some(item) = items.with(|i| i.get(data.0).cloned()) {
                             set_choice(Some(item));
                             input.get_untracked().unwrap().blur().unwrap();
@@ -103,7 +101,7 @@ where
                             }
                         }
                     }>
-                        <div class="hover:bg-amber-50 dark:hover:bg-slate-700 rounded-lg p-2 transition-colors" class:bg-amber-100=move || {
+                        <div class="select-item" class:select-item-on=move || {
                             choice.with(|choice| choice.as_ref().and_then(|choice| items.with(|i| i.get(data.0).map(|item| item == choice)))).unwrap_or_default()
                         }>{items.with(|i| i.get(data.0).cloned()).map(|c| {move || {
                             let view = if let Some(m) = fuzzy_search(&current_input(), &data.1){

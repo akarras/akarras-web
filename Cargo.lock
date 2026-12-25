@@ -78,6 +78,7 @@ dependencies = [
  "log",
  "reqwest",
  "retainer",
+ "send_wrapper",
  "serde",
  "serde_json",
  "sublime_fuzzy",
