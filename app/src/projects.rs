@@ -23,8 +23,8 @@ pub(crate) static ULTROS: Project = Project {
     url: "https://ultros.app",
     source: Some("https://github.com/akarras/ultros"),
     image: "/assets/ultros.webp",
-    size: (1800, 1125),
-    alt: "The Ultros flip finder, a table of items ranked by profit per day",
+    size: (2160, 1350),
+    alt: "An Ultros item page: the fair price for a Fortune Carrot above a chart of its last 90 days of sales",
 };
 
 /// Screenshot-led link, used on the home page

@@ -323,7 +323,7 @@ p a.button {
   display: block;
   overflow: hidden;
   background: #111;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
 
   img {
     width: 100%;
@@ -371,10 +371,6 @@ a.shot-frame:hover img {
 }
 
 @media (min-width: 768px) {
-  .shot .shot-frame {
-    aspect-ratio: 2.1;
-  }
-
   .small-projects li > * {
     grid-template-columns: 18rem 1fr;
   }
